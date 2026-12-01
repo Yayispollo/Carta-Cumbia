@@ -1,4 +1,4 @@
-:root{--noche:#1a0612;--rojo:#ff2d3f;--amarillo:#ffc53d;--turquesa:#14d9c0;--hueso:#f7ecd8;--grito:'Oleo Script',Georgia,serif;--texto:'Patrick Hand',system-ui,sans-serif}
+:root{--noche:#1a0612;--rojo:#ff2d3f;--amarillo:#ffc53d;--turquesa:#14d9c0;--hueso:#f7ecd8;--grito:'Oleo Script',Georgia,serif;--texto:'Atkinson Hyperlegible',system-ui,sans-serif}
 *{box-sizing:border-box;margin:0}
 html,body{height:100%;background:var(--noche);color:var(--hueso);font-family:var(--texto);overflow:hidden}
 #c{position:fixed;inset:0;width:100%;height:100%;display:block}
@@ -8,28 +8,32 @@ button:focus-visible{outline:3px solid var(--amarillo);outline-offset:3px}
 /* postal */
 #frame{inset:0;margin:auto;pointer-events:none;border:4px solid var(--hueso);border-radius:18px;text-align:center;display:flex;flex-direction:column;justify-content:space-between;padding:18px 14px;box-shadow:0 0 0 9999px var(--noche)}
 #frame h1{font:700 clamp(40px,8vw,60px)/.95 var(--grito);color:var(--amarillo);text-shadow:3px 3px 0 var(--rojo)}
-#frame small{display:block;font-size:13px;margin-top:8px;opacity:.9}
+#frame small{display:block;font-size:16px;font-weight:700;margin-top:8px}
 #frame .num{font:400 14px var(--grito);opacity:.9}
-#enter{pointer-events:auto;font:700 21px var(--grito);background:var(--rojo);color:var(--hueso);padding:13px 18px;border-radius:999px;border:3px solid var(--hueso);width:100%}
+#enter{pointer-events:auto;font:700 19px var(--texto);letter-spacing:.02em;background:var(--rojo);color:var(--hueso);padding:13px 18px;border-radius:999px;border:3px solid var(--hueso);width:100%}
 #enter:hover{background:var(--amarillo);color:var(--noche)}
 /* landing */
 #land{inset:0;pointer-events:none;opacity:0;visibility:hidden}
 #land .txt{position:absolute;left:clamp(16px,4vw,56px);top:clamp(16px,5vh,48px);max-width:min(380px,80vw)}
 #land h2{font:700 clamp(36px,6vw,78px)/.92 var(--grito);color:var(--amarillo);text-shadow:3px 3px 0 var(--rojo)}
-#land p{margin-top:12px;font-size:18px;line-height:1.4;max-width:34ch}
-#land kbd{font:400 13px var(--texto);border:1px solid var(--hueso);border-radius:5px;padding:1px 6px}
+#land p{margin-top:12px;font-size:20px;line-height:1.5;max-width:36ch;background:rgba(26,6,18,.82);padding:12px 14px;border-radius:12px;border-left:4px solid var(--amarillo)}
+#land kbd{font:700 15px var(--texto);background:var(--hueso);color:var(--noche);border-radius:5px;padding:2px 8px;margin:0 2px}
 #hud{position:absolute;right:16px;top:16px;display:flex;gap:10px;pointer-events:auto}
-.chip{font:700 17px var(--grito);background:var(--noche);border:2px solid var(--turquesa);color:var(--turquesa);border-radius:999px;padding:8px 14px}
+.chip{font:700 16px var(--texto);letter-spacing:.02em;background:var(--noche);border:2px solid var(--turquesa);color:var(--turquesa);border-radius:999px;padding:8px 14px}
 .chip:hover{background:var(--turquesa);color:var(--noche)}
 #bottom{position:absolute;left:0;right:0;bottom:14px;display:flex;justify-content:center;gap:10px;pointer-events:auto}
 #back{position:absolute;left:16px;bottom:14px;pointer-events:auto}
 /* paneles */
 .panel{right:16px;bottom:64px;width:min(340px,calc(100vw - 32px));background:var(--hueso);color:var(--noche);border-radius:16px;padding:18px;display:none;border:3px solid var(--amarillo);box-shadow:6px 6px 0 var(--rojo)}
 .panel h3{font:700 28px/1 var(--grito);margin-bottom:8px}
-.panel p{line-height:1.4;font-size:18px}
-.panel .save{margin-top:14px;font:700 17px var(--grito);background:var(--noche);color:var(--amarillo);padding:10px 14px;border-radius:999px}
+.panel p{line-height:1.55;font-size:19px}
+.panel .save{margin-top:14px;font:700 16px var(--texto);letter-spacing:.02em;background:var(--noche);color:var(--amarillo);padding:10px 14px;border-radius:999px}
 .panel .x{position:absolute;right:12px;top:8px;font-size:22px}
-#set li{list-style:none;padding:6px 0;border-bottom:1px dashed #1a061255;font-weight:700}
-#set li.off{opacity:.35;font-weight:400}
+#set li{list-style:none;padding:8px 0;border-bottom:1px dashed #1a061255;font-weight:700;font-size:18px}
+#set li.off{opacity:.5;font-weight:400}
 #load{inset:0;z-index:20;background:var(--noche);display:flex;align-items:center;justify-content:center;font:400 20px var(--grito);color:var(--amarillo)}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+#songs li{list-style:none}
+#songs .song{display:block;width:100%;text-align:left;font:700 18px var(--texto);color:var(--noche);padding:11px 8px;border-bottom:1px dashed #1a061255}
+#songs .song:hover{background:#ffc53d55}
+#songs .song.on{background:var(--amarillo)}
