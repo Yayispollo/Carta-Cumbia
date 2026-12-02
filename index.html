@@ -3,38 +3,35 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Carta · Cumbia</title>
+<title>Se coló al baile · Carta 02 · Cumbia</title>
 <link href="https://fonts.googleapis.com/css2?family=Oleo+Script:wght@400;700&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/src/style.css">
 </head>
 <body>
 <canvas id="c"></canvas>
 
-<div id="load" class="ui">Armando el sonido · <span id="pct">0</span>%</div>
+<div id="load" class="ui">Armando el baile · <span id="pct">0</span>%</div>
 
 <div id="frame" class="ui">
-  <div><div class="num">Carta 02</div></div>
-  <div><h1>Cumbia</h1><small>Ciudad de México · baile de barrio</small></div>
-  <button id="enter">Prender el sonido</button>
+  <div class="num">Carta 02 · Cumbia</div>
+  <div><h1>Se coló al baile</h1><small>Una rata, un perro y una noche de cumbia en la calle</small></div>
+  <button id="enter">Entrar al baile</button>
 </div>
 
 <div id="land" class="ui">
-  <div class="txt">
-    <h2>Esta noche toca baile</h2>
-    <p>Busca los cinco objetos entre la gente: sillas, ratas y un perro. Cada uno guarda una pista de la cumbia.</p>
-    <p><kbd>Espacio</kbd> grito · <kbd>S</kbd> setlist · <kbd>C</kbd> canciones · <kbd>M</kbd> silencio</p>
-  </div>
-  <div id="hud">
-    <button class="chip" id="setBtn">0/5 Setlist</button>
-    <button class="chip" id="songBtn">Canciones</button>
-    <button class="chip" id="mute">Sonido: sí</button>
-  </div>
-  <button class="chip" id="back">Volver a la carta</button>
+  <aside class="acto">
+    <div class="acto-txt"><div id="anum">0/5</div><div class="tx"><h2 id="atit"></h2><p id="atxt"></p><p id="ains"></p></div><div id="prog"></div><button id="again">Jugar otra vez</button><button id="empezar">Empezar ▸</button></div>
+    <div><nav id="tl" aria-label="Setlist"></nav>
+    <p class="keys"><kbd>←</kbd><kbd>↑</kbd><kbd>↓</kbd><kbd>→</kbd> bailar · <kbd>M</kbd> silencio</p></div>
+  </aside>
+  <div id="hud"><button class="chip" id="mute">Sonido: sí</button><button class="chip" id="back">Volver a la carta</button></div>
 </div>
-
-<div id="note" class="ui panel"><button class="x" aria-label="Cerrar">×</button><h3></h3><p></p><button class="save">Guardar en el setlist</button></div>
-<div id="songs" class="ui panel"><button class="x" aria-label="Cerrar">×</button><h3>Canciones</h3><ul></ul></div>
-<div id="set" class="ui panel"><button class="x" aria-label="Cerrar">×</button><h3>Setlist</h3><ul></ul></div>
+<div id="key" class="ui"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" id="ring"/></svg><div id="cap">←</div></div>
+<div id="msg" class="ui"></div>
+<div id="combo" class="ui"></div>
+<div id="nivel" class="ui"></div>
+<div id="lee" class="ui"><small></small><h3></h3><p></p><button id="sigue">Siguiente nivel ▸</button></div>
+<div id="pad" class="ui"><button data-i="0" aria-label="Izquierda">←</button><button data-i="1" aria-label="Arriba">↑</button><button data-i="2" aria-label="Abajo">↓</button><button data-i="3" aria-label="Derecha">→</button></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>

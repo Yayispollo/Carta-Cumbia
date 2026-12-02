@@ -1,12 +1,6 @@
 /* ============ Datos de la carta ============ */
-const NOTAS=[
- {t:'La silla del baile',x:'En los bailes sonideros la gente se sienta en sillas de plástico y se levanta en cuanto suena su cumbia. La calle se vuelve pista.'},
- {t:'Saludos al micrófono',x:'El sonidero manda saludos y dedicatorias por el micrófono: nombres de barrios, familias y amigos, a veces para quienes están lejos, hasta en Estados Unidos.'},
- {t:'Del Caribe a la calle',x:'La cumbia nace en la costa caribe de Colombia, con tambores africanos, flautas indígenas y melodías españolas. En barrios de la Ciudad de México, como Tepito, los sonideros la hicieron suya.'},
- {t:'El sonido es el escenario',x:'Un sonido es un equipo móvil: torres de bocinas, luces, truss y pantallas. Llega al barrio, se monta en la calle y empieza la fiesta.'},
- {t:'Lenta y con eco',x:'En los bailes de barrio la cumbia suele tocarse más lenta y con eco y reverberación. Es un sello de los sonideros: la rola se alarga para bailar.'}
-];
-const PAL={noche:0x1a0612,rojo:0xff2d3f,amarillo:0xffc53d,turquesa:0x14d9c0,hueso:0xf7ecd8,magenta:0xe6399b};
+
+const PAL={noche:0x0a0050,rojo:0xff3131,amarillo:0xffde59,turquesa:0xff66c4,hueso:0xf7ecd8,magenta:0x4a2cff};
 const LOW=/gpu=0/.test(location.search);
 const $=s=>document.querySelector(s);
 
@@ -26,7 +20,7 @@ const Audio={cur:0,ctx:null,master:null,an:null,data:null,el:null,on:true,avg:.2
   this.el.onerror=()=>console.warn('No se pudo cargar '+this.el.src+'. Revisa la ruta y abre la página desde un servidor local.');
   this.an=c.createAnalyser();this.an.fftSize=1024;this.an.smoothingTimeConstant=.75;this.data=new Uint8Array(this.an.frequencyBinCount);
   c.createMediaElementSource(this.el).connect(this.an);this.an.connect(this.master)},
- cambiar(i){this.cur=i;if(!this.el)return;this.el.src=AUDIO_DIR+CANCIONES[i].f;this.el.play().catch(e=>console.warn(e));songsUI()},
+ cambiar(i){this.cur=i;if(!this.el)return;this.el.src=AUDIO_DIR+CANCIONES[i].f;this.el.play().catch(e=>console.warn(e))},
  start(){this.init();this.ctx.resume();this.el.play().catch(e=>console.warn(e));this.set(this.on)},
  set(v){this.on=v;if(this.master)this.master.gain.linearRampToValueAtTime(v?.9:0,this.ctx.currentTime+.15);$('#mute').textContent='Sonido: '+(v?'sí':'no')},
  band(a,b){let s=0;for(let i=a;i<b;i++)s+=this.data[i];return s/(b-a)/255},
@@ -45,6 +39,7 @@ const Audio={cur:0,ctx:null,master:null,an:null,data:null,el:null,on:true,avg:.2
   if(k=='grito'){this.tone(500,t,.5,'sawtooth',.14,1100);this.tone(250,t,.5,'square',.08,550)}
   if(k=='pick'){this.tone(660,t,.12,'square',.1);this.tone(880,t+.1,.2,'square',.1)}
   if(k=='save'){[523,659,784,1047].forEach((f,i)=>this.tone(f,t+i*.07,.25,'triangle',.2))}
+  if(k=='mal'){this.tone(180,t,.25,'sawtooth',.12,90)}
   if(k=='in'){this.tone(80,t,1.2,'sawtooth',.2,600)}}};
 
 /* ============ Escena ============ */
@@ -71,8 +66,8 @@ const led=M(PAL.rojo,{emissive:PAL.rojo,emissiveIntensity:1.6});
 [-5,5].forEach(x=>B(1,.5,.15,led,x,7.7,-4.3));
 // pantalla de fondo
 const sc=document.createElement('canvas');sc.width=1024;sc.height=360;const g=sc.getContext('2d');
-function drawScreen(){g.fillStyle='#0b2a26';g.fillRect(0,0,1024,360);g.strokeStyle='#14d9c0';g.lineWidth=10;g.strokeRect(10,10,1004,340);
-g.textAlign='center';g.fillStyle='#ffc53d';g.font='700 110px "Oleo Script", Georgia, serif';g.fillText('Sonido',512,160);g.fillStyle='#14d9c0';g.font='700 70px "Oleo Script", Georgia, serif';g.fillText('Cumbia',512,260)}
+function drawScreen(){g.fillStyle='#1800ad';g.fillRect(0,0,1024,360);g.strokeStyle='#ff66c4';g.lineWidth=10;g.strokeRect(10,10,1004,340);
+g.textAlign='center';g.fillStyle='#ffde59';g.font='700 110px "Oleo Script", Georgia, serif';g.fillText('Se coló',512,160);g.fillStyle='#ff66c4';g.font='700 70px "Oleo Script", Georgia, serif';g.fillText('al baile',512,260)}
 drawScreen();
 const scrTex=new THREE.CanvasTexture(sc);
 const scr=new THREE.Mesh(new THREE.PlaneGeometry(7,2.45),new THREE.MeshBasicMaterial({map:scrTex}));scr.position.set(0,4.2,-4.8);scene.add(scr);
@@ -108,7 +103,7 @@ let calleAnim=()=>{};
 (function calle(){
  const R=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.floor(Math.random()*a.length)];
  scene.fog.near=18;scene.fog.far=75;                       // niebla más lejana para que el fondo se vea
- const col5=[0xff2d3f,0xffc53d,0x14d9c0,0xe6399b,0xf7ecd8],papel=['#e6399b','#14d9c0','#ffc53d','#f7ecd8','#ff2d3f'];
+ const col5=[0xff3131,0xffde59,0xff66c4,0x4a2cff,0xf7ecd8],papel=['#ff66c4','#ff66c4','#ffde59','#f7ecd8','#ff3131'];
  const rep=(t,x,y)=>{t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(x,y);return t};
  const suelo=(w,d,mat,x,y,z)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(w,d),mat);m.rotation.x=-Math.PI/2;m.position.set(x,y,z);scene.add(m);return m};
  // brillo (focos, faroles, fuego)
@@ -156,7 +151,7 @@ let calleAnim=()=>{};
   for(let i=0;i<30;i++){x.fillStyle=`rgba(210,190,160,${R(.05,.18)})`;x.fillRect(R(0,W),R(0,H),R(6,34),R(4,20))}
   const nc=Math.max(2,Math.round(w/2.6)),nr=Math.max(2,Math.round(h/3.2)),cw=W/nc,chh=(H*.84)/nr;
   for(let i=0;i<nc;i++)for(let j=0;j<nr;j++){const wx=i*cw+cw*.2,wy=j*chh+chh*.18,ww=cw*.6,wh=chh*.62,r=Math.random();
-   x.fillStyle=r<.4?pick(['#ffc53d','#ffe9a8','#ffa63d','#14d9c0']):r<.75?'#0f0813':r<.9?'#5a3d28':'#1d1422';x.fillRect(wx,wy,ww,wh);
+   x.fillStyle=r<.4?pick(['#ffde59','#ffe9a8','#ffa63d','#ff66c4']):r<.75?'#0f0813':r<.9?'#5a3d28':'#1d1422';x.fillRect(wx,wy,ww,wh);
    if(r>=.75&&r<.9){x.strokeStyle='#3a2616';x.lineWidth=2;for(let k=1;k<4;k++){x.beginPath();x.moveTo(wx,wy+wh*k/4);x.lineTo(wx+ww,wy+wh*k/4);x.stroke()}}
    if(r>=.9){x.strokeStyle='#050208';x.lineWidth=2;x.beginPath();x.moveTo(wx,wy);x.lineTo(wx+ww,wy+wh);x.moveTo(wx+ww,wy);x.lineTo(wx,wy+wh);x.stroke()}
    if(Math.random()<.18){x.fillStyle='#6b6f73';x.fillRect(wx+ww*.1,wy+wh+2,ww*.8,chh*.14)}}
@@ -216,188 +211,516 @@ let calleAnim=()=>{};
 
 // público (instancias)
 const N=70,body=new THREE.InstancedMesh(new THREE.CylinderGeometry(.26,.3,1.3,8),M(0x0a0509),N),head=new THREE.InstancedMesh(new THREE.SphereGeometry(.2,10,8),M(0x2a1520),N);
-scene.add(body,head);const crowd=[];for(let i=0;i<N;i++)crowd.push({x:-8+Math.random()*16,z:1.6+Math.random()*2.2,p:Math.random()*6});
+scene.add(body,head);const crowd=[];for(let i=0;i<N;i++){let x,z;do{x=-8+Math.random()*16;z=1.6+Math.random()*5}while(Math.hypot(x,z-3.2)<4.2);crowd.push({x,z,p:Math.random()*6})};
 const dm=new THREE.Object3D();
 
-// sillas Corona
-const logoC=document.createElement('canvas');logoC.width=256;logoC.height=96;const lg=logoC.getContext('2d');
-lg.fillStyle='#1c4fa8';lg.font='italic 700 56px Georgia, serif';lg.textAlign='center';lg.fillText('Corona',128,70);lg.fillRect(100,10,56,6);
-const logoTex=new THREE.CanvasTexture(logoC);
-const white=M(0xf4f4ee,{roughness:.55});
-function silla(){const g=new THREE.Group();
- B(1,.12,.95,white,0,.9,0,g);                                   // asiento
- B(1,.9,.1,white,0,1.45,-.45,g).rotation.x=-.12;                // respaldo
- [-.5,.5].forEach(x=>{B(.1,.1,.8,white,x,1.2,-.02,g);B(.1,.4,.1,white,x,1.05,.3,g)}); // brazos
- [[-.42,.4],[.42,.4],[-.42,-.4],[.42,-.4]].forEach(([x,z])=>B(.12,.9,.12,white,x,.45,z,g));
- for(let i=-2;i<=2;i++)B(.07,.6,.02,M(0xdedcd2),i*.15,1.4,-.38,g);
- const lg=new THREE.Mesh(new THREE.PlaneGeometry(.6,.22),new THREE.MeshBasicMaterial({map:logoTex,transparent:true}));lg.position.set(0,1.72,-.39);lg.rotation.y=Math.PI;lg.rotation.x=-.12;g.add(lg);
- const ring=new THREE.Mesh(new THREE.TorusGeometry(.38,.04,8,28),new THREE.MeshBasicMaterial({color:PAL.amarillo}));ring.position.y=2.35;ring.rotation.x=Math.PI/2;g.add(ring);g.userData.ring=ring;
- return g}
-const sillas=[[-5.2,4.6],[-2.6,5.4],[0,4.4],[2.6,5.4],[5.2,4.6]].map(([x,z],i)=>{const s=silla();s.position.set(x,0,z);s.rotation.y=Math.PI+(-x*.04);s.scale.setScalar(1.15);s.userData.i=i;s.userData.found=false;scene.add(s);return s});
-// la cámara ve de frente: giramos para que se vea el respaldo con logo
-sillas.forEach(s=>s.rotation.y=-s.position.x*.05);
+// sillas Corona (proporcionales a la gente de 1.70m: asiento a ~0.46m, respaldo total a ~0.88m)
+const logoC = document.createElement('canvas'); logoC.width = 256; logoC.height = 96;
+const lg = logoC.getContext('2d');
+lg.fillStyle = '#1c4fa8'; lg.font = 'italic 700 56px Georgia, serif'; lg.textAlign = 'center';
+lg.fillText('Corona', 128, 70); lg.fillRect(100, 10, 56, 6);
+const logoTex = new THREE.CanvasTexture(logoC);
+const white = M(0xf4f4ee, { roughness: .55 });
 
-/* ============ Tu modelo glTF reemplaza las sillas ============ */
-// url: ruta a tu archivo · idx: qué sillas reemplaza (0 a 4, de izquierda a derecha) · alto: tamaño en la escena · rotY: giro
-const MODELO={url:'/models/silla-coca.glb',idx:[0,3,4],alto:1.9,rotY:0,fondo:'#f4f4ee',logo:true}; // fondo: color blanco de la silla · logo: true deja el logo de la textura sobre la silla blanca, false la deja blanca lisa
-const modelP=new Promise(res=>{
- if(!THREE.GLTFLoader){console.warn('Falta GLTFLoader');return res()}
- new THREE.GLTFLoader().load(MODELO.url,gltf=>{
-  const base=gltf.scene;
-  // la textura PNG tiene fondo transparente y el material es opaco: lo transparente se ve negro.
-  // Aquí la pegamos sobre un color sólido para que el logo se vea sobre la silla.
-  base.traverse(o=>{if(!o.isMesh)return;
-   if(!MODELO.logo||!o.material||!o.material.map){o.material=M(MODELO.fondo,{roughness:.45,metalness:0});return}   // piezas sin textura (o sin logo): blancas lisas
-   const mat=o.material,old=mat.map,img=old.image;
-   const cv=document.createElement('canvas');cv.width=img.width;cv.height=img.height;const x=cv.getContext('2d');
-   x.fillStyle=MODELO.fondo;x.fillRect(0,0,cv.width,cv.height);x.drawImage(img,0,0);
-   const t=new THREE.CanvasTexture(cv);t.wrapS=old.wrapS;t.wrapT=old.wrapT;t.flipY=old.flipY;t.encoding=old.encoding;t.anisotropy=4;
-   mat.map=t;mat.needsUpdate=true});
-  const box=new THREE.Box3().setFromObject(base),size=box.getSize(new THREE.Vector3()),c=box.getCenter(new THREE.Vector3()),k=MODELO.alto/size.y;
-  MODELO.idx.forEach(i=>{const s=sillas[i],m=base.clone(true);
-   m.scale.setScalar(k);m.position.set(-c.x*k,-box.min.y*k,-c.z*k);        // centrado y apoyado en el piso
-   const pivot=new THREE.Group();pivot.add(m);pivot.rotation.y=MODELO.rotY;
-   s.children.filter(o=>o!==s.userData.ring).forEach(o=>s.remove(o));        // quita la silla, deja el aro
-   s.scale.setScalar(1);s.userData.ry=MODELO.alto+.6;s.userData.foco={y:.95,d:3.8};s.add(pivot)});
-  res();
- },undefined,e=>{console.warn('No se pudo cargar '+MODELO.url+'. Revisa la ruta y usa un servidor local.',e);res()})});
+function silla() {
+  const g = new THREE.Group();
+  B(.54, .06, .50, white, 0, .46, 0, g);                                      // asiento (46 cm del suelo)
+  B(.54, .44, .05, white, 0, .72, -.23, g).rotation.x = -.12;                 // respaldo (llega a ~94 cm)
+  [-.26, .26].forEach(x => {
+    B(.05, .05, .42, white, x, .62, -.01, g);                                 // descansabrazos
+    B(.05, .18, .05, white, x, .54, .16, g);                                  // soporte frontal brazo
+  });
+  [[-.22, .20], [.22, .20], [-.22, -.20], [.22, -.20]].forEach(([x, z]) =>
+    B(.06, .46, .06, white, x, .23, z, g)                                     // patas
+  );
+  for (let i = -2; i <= 2; i++) B(.035, .28, .015, M(0xdedcd2), i * .08, .70, -.20, g); // rejilla respaldo
 
-/* ============ Dos ratas juntas en una silla ============ */
-// Créditos (CC-BY-4.0, ponlos en CREDITOS.md):
-//  "robert the fat rat" por bean (https://sketchfab.com/alwayshasbean)
-//  "Rat Dancing" por Darkamemaster (https://sketchfab.com/rodrigoulisesvelizsorto)
-// idx: qué silla (0-4) · lista: cada rata con url, alto (tamaño), x (posición en el dúo), rotY (giro), baila (usa su animación)
-const RATAS={idx:1,ry:1.9,lista:[
- {url:'/models/robert_the_fat_rat.glb',suelo:'rat2',alto:.55,x:-.55,rotY:.4},
- {url:'/models/rat_dancing.glb',alto:.95,x:.55,rotY:-.4,baila:true}]};
-const mixers=[];
-function cajaReal(obj,ref){obj.updateMatrixWorld(true);const vs=[],v=new THREE.Vector3();
- // junta los vértices en espacio mundo; los de la malla "ref" (el cuerpo) marcan el piso
- obj.traverse(o=>{if(!o.isMesh||!o.geometry.attributes.position)return;const p=o.geometry.attributes.position,esRef=ref&&o.name.indexOf(ref)>=0,piel=o.isSkinnedMesh&&typeof o.boneTransform==='function';
-  if(piel)o.skeleton.update();
-  for(let i=0;i<p.count;i++){if(piel)o.boneTransform(i,v);else v.fromBufferAttribute(p,i);v.applyMatrix4(o.matrixWorld);vs.push(v.x,v.y,v.z,esRef?1:0)}});
- let y0=Infinity;for(let i=0;i<vs.length;i+=4)if((!ref||vs[i+3])&&vs[i+1]<y0)y0=vs[i+1];
- const box=new THREE.Box3();                                  // ignora lo que cuelga por debajo del piso del cuerpo (ej. la cola)
- for(let i=0;i<vs.length;i+=4)if(vs[i+1]>=y0-1e-4)box.expandByPoint(v.set(vs[i],vs[i+1],vs[i+2]));
- if(ref){const b2=new THREE.Box3();for(let i=0;i<vs.length;i+=4)if(vs[i+3])b2.expandByPoint(v.set(vs[i],vs[i+1],vs[i+2]));
-  box.min.x=b2.min.x;box.max.x=b2.max.x;box.min.z=b2.min.z;box.max.z=b2.max.z}
- return box}
-const ratasP=Promise.all(RATAS.lista.map(r=>new Promise(res=>{
- if(!THREE.GLTFLoader)return res(null);
- new THREE.GLTFLoader().load(r.url,gltf=>res(gltf),undefined,e=>{console.warn('No se pudo cargar '+r.url+'. Revisa la ruta y usa un servidor local.',e);res(null)})}))).then(gs=>{
- if(!gs.some(Boolean))return;
- const s=sillas[RATAS.idx];
- s.children.filter(o=>o!==s.userData.ring).forEach(o=>s.remove(o));       // quita la silla, deja el aro
- s.scale.setScalar(1);s.rotation.y=0;s.userData.ry=RATAS.ry;s.userData.foco={y:.5,d:3};
- RATAS.lista.forEach((r,n)=>{const gltf=gs[n];if(!gltf)return;const m=gltf.scene;
-  const box=cajaReal(m,r.suelo);if(box.isEmpty())return;
-  const size=box.getSize(new THREE.Vector3()),c=box.getCenter(new THREE.Vector3()),k=r.alto/size.y;
-  m.scale.setScalar(k);m.position.set(-c.x*k,-box.min.y*k,-c.z*k);        // centrada y apoyada en el piso
-  m.traverse(o=>{if(o.isMesh)o.frustumCulled=false});                     // evita que desaparezca al mover la cámara
-  const pivot=new THREE.Group();pivot.add(m);pivot.position.x=r.x;pivot.rotation.y=r.rotY;s.add(pivot);
-  if(r.baila&&gltf.animations.length){const mx=new THREE.AnimationMixer(m);mx.clipAction(gltf.animations[0]).play();mixers.push(mx)}});
- // caja invisible para que el clic funcione sobre todo el dúo
- const hit=new THREE.Mesh(new THREE.BoxGeometry(2.6,1.7,1.2),new THREE.MeshBasicMaterial({visible:false}));hit.position.y=.85;s.add(hit)});
+  const lgMesh = new THREE.Mesh(
+    new THREE.PlaneGeometry(.34, .12),
+    new THREE.MeshBasicMaterial({ map: logoTex, transparent: true })
+  );
+  lgMesh.position.set(0, .86, -.205);
+  lgMesh.rotation.y = Math.PI;
+  lgMesh.rotation.x = -.12;
+  g.add(lgMesh);
+  return g;
+}
 
-/* ============ Perro en la silla del centro ============ */
-// "Dog pooping" por JuanG3D (https://sketchfab.com/juang3d) · CC-BY-4.0 · ponlo en CREDITOS.md
-const DOG={url:'/models/dog_pooping.glb',idx:2,ancho:1.2,rotY:.4}; // idx: qué silla (0-4) · ancho: tamaño · rotY: giro
-const dogP=new Promise(res=>{
- if(!THREE.GLTFLoader){console.warn('Falta GLTFLoader');return res()}
- new THREE.GLTFLoader().load(DOG.url,gltf=>{
-  const s=sillas[DOG.idx],m=gltf.scene;
-  const box=new THREE.Box3().setFromObject(m),size=box.getSize(new THREE.Vector3()),c=box.getCenter(new THREE.Vector3()),k=DOG.ancho/size.x;
-  m.scale.setScalar(k);m.position.set(-c.x*k,-box.min.y*k,-c.z*k);
-  const pivot=new THREE.Group();pivot.add(m);pivot.rotation.y=DOG.rotY;
-  s.children.filter(o=>o!==s.userData.ring).forEach(o=>s.remove(o));
-  s.scale.setScalar(1);s.rotation.y=0;s.userData.ry=size.y*k+.6;s.userData.foco={y:.35,d:2.8};s.add(pivot);res();
- },undefined,e=>{console.warn('No se pudo cargar '+DOG.url+'. Revisa la ruta y usa un servidor local.',e);res()})});
+[[-5.2, 4.6], [-3.8, 5.4], [3.8, 5.4], [5.2, 4.6]].forEach(([x, z]) => {
+  const s = silla();
+  s.position.set(x, 0, z);
+  s.rotation.y = -x * .08;
+  scene.add(s);
+});
 
-/* ============ Estado / UI ============ */
-const state={mode:'postal',mx:0,my:0,pulse:0,found:new Set(),current:null,hover:null};
-const camPostal={x:0,y:2.6,z:15,ty:2.6},camLand={x:0,y:2.4,z:10.5,ty:2.8};
-const look=new THREE.Vector3(0,2.6,0),cp={...camPostal};
-function frameSize(){const w=Math.min(360,innerWidth*.8),h=Math.min(580,innerHeight*.74);return{w,h}}
-function inset(){const{w,h}=frameSize(),l=(innerWidth-w)/2,t=(innerHeight-h)/2;return `inset(${t}px ${l}px ${t}px ${l}px round 16px)`}
-function layout(){const{w,h}=frameSize();Object.assign($('#frame').style,{width:w+'px',height:h+'px'});
- renderer.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();
- if(state.mode=='postal')canvas.style.clipPath=inset()}
-addEventListener('resize',layout);
+[[-5.2, 4.6], [-3.8, 5.4], [3.8, 5.4], [5.2, 4.6]].forEach(([x, z]) => {
+  const s = silla();
+  s.position.set(x, 0, z);
+  s.rotation.y = -x * .08;
+  s.scale.setScalar(1.15);
+  scene.add(s);
+});
 
-const setUI=()=>{$('#setBtn').textContent=state.found.size+'/5 Setlist';
- $('#set ul').innerHTML=NOTAS.map((n,i)=>`<li class="${state.found.has(i)?'':'off'}">${state.found.has(i)?n.t:'Pista '+(i+1)+' sin encontrar'}</li>`).join('')};
-const show=(id,v)=>$(id).style.display=v?'block':'none';
+/* ============ La pista: disco de acetato + personajes ============ */
+const pcv = document.createElement('canvas'); pcv.width = pcv.height = 512;
+const pg = pcv.getContext('2d');
+pg.fillStyle = '#1800ad'; pg.fillRect(0, 0, 512, 512);
+for (let r = 250; r > 80; r -= 7) {
+  pg.strokeStyle = r % 14 ? 'rgba(255,222,89,.22)' : 'rgba(10,0,80,.55)';
+  pg.lineWidth = 2; pg.beginPath(); pg.arc(256, 256, r, 0, 6.283); pg.stroke();
+}
+pg.fillStyle = '#ff3131'; pg.beginPath(); pg.arc(256, 256, 74, 0, 6.283); pg.fill();
+pg.fillStyle = '#ffde59'; pg.beginPath(); pg.arc(256, 256, 12, 0, 6.283); pg.fill();
+pg.strokeStyle = '#ff66c4'; pg.lineWidth = 6; pg.beginPath(); pg.arc(256, 256, 250, 0, 6.283); pg.stroke();
 
-function openNote(i){state.current=i;const n=NOTAS[i];$('#note h3').textContent=n.t;$('#note p').textContent=n.x;
- $('#note .save').textContent=state.found.has(i)?'Ya está en el setlist':'Guardar en el setlist';show('#set',0);show('#songs',0);show('#note',1);Audio.sfx('pick');
- // hallazgo: acercar la cámara
- const s=sillas[i],f=s.userData.foco||{y:1,d:4};if(s.userData.rot0===undefined)s.userData.rot0=s.rotation.y;
- gsap.to(cp,{x:s.position.x+.5,y:f.y+.5,z:s.position.z+f.d,duration:1.1,ease:'power3.inOut'});gsap.to(look,{x:s.position.x+.5,y:f.y,z:s.position.z,duration:1.1,ease:'power3.inOut'})}
-function closeNote(){if(state.current===null)return;state.current=null;show('#note',0);gsap.to(cp,{...camLand,duration:.9,ease:'power3.inOut'});gsap.to(look,{x:0,y:camLand.ty,z:0,duration:.9,ease:'power3.inOut'})}
-$('#note .x').onclick=closeNote;$('#set .x').onclick=()=>show('#set',0);
-$('#note .save').onclick=()=>{if(state.current===null||state.found.has(state.current))return;state.found.add(state.current);Audio.sfx('save');
- sillas[state.current].userData.ring.material.color.set(PAL.turquesa);setUI();$('#note .save').textContent='Guardado';
- if(state.found.size==5)setTimeout(()=>{$('#note h3').textContent='¡Setlist completo!';$('#note p').textContent='Encontraste las cinco pistas. ¡Un saludo para todo el barrio!';grito()},400)};
-const toggleSet=()=>{closeNote();show('#songs',0);const v=$('#set').style.display!='block';show('#set',v)};
-function songsUI(){$('#songs ul').innerHTML=CANCIONES.map((c,i)=>`<li><button class="song${i==Audio.cur?' on':''}" data-i="${i}">${i==Audio.cur?'▶ ':''}${c.t}</button></li>`).join('')}
-$('#songs ul').onclick=e=>{const b=e.target.closest('.song');if(b)Audio.cambiar(+b.dataset.i)};
-const toggleSongs=()=>{closeNote();show('#set',0);const v=$('#songs').style.display!='block';show('#songs',v);songsUI()};
-$('#songBtn').onclick=toggleSongs;$('#songs .x').onclick=()=>show('#songs',0);
-$('#setBtn').onclick=toggleSet;$('#mute').onclick=()=>Audio.set(!Audio.on);
+const ptex = new THREE.CanvasTexture(pcv);
+const pistaM = M(0xffffff, { map: ptex, emissive: 0xffffff, emissiveMap: ptex, emissiveIntensity: .25, roughness: .5 });
+const pista = new THREE.Mesh(new THREE.CylinderGeometry(3.4, 3.4, .08, 64), [M(0x0a0050), pistaM, M(0x0a0050)]);
+pista.position.set(0, .04, 3.2);
+scene.add(pista);
 
-function grito(){Audio.sfx('grito');gsap.fromTo(state,{pulse:1},{pulse:0,duration:.9,ease:'power2.out'});
- gsap.fromTo(ball.scale,{x:1.6,y:1.6,z:1.6},{x:1,y:1,z:1,duration:.7,ease:'elastic.out(1,.4)'})}
+// Contenedor apoyado exactamente sobre la superficie de la pista (y = 0.08)
+const pistaGroup = new THREE.Group();
+pistaGroup.position.set(0, .08, 3.2);
+scene.add(pistaGroup);
 
-/* ============ Transiciones postal ⇄ landing ============ */
-function entrar(){if(state.mode!='postal')return;state.mode='entrando';Audio.start();Audio.sfx('in');
- const tl=gsap.timeline({onComplete:()=>{state.mode='landing';canvas.style.clipPath='none'}});
- tl.to('#frame',{opacity:0,duration:.5,onComplete:()=>$('#frame').style.display='none'})
-   .to(canvas,{clipPath:`inset(0px 0px 0px 0px round 0px)`,duration:1.6,ease:'power3.inOut'},.2)
-   .to(cp,{...camLand,duration:2,ease:'power3.inOut'},.2)
-   .set('#land',{visibility:'visible'},1.4).to('#land',{opacity:1,duration:.8},1.4);}
-function volver(){if(state.mode!='landing')return;state.mode='saliendo';closeNote();show('#set',0);show('#songs',0);canvas.style.clipPath=inset().replace(/inset\(.*\)/,m=>'inset(0px 0px 0px 0px round 0px)');
- const tl=gsap.timeline({onComplete:()=>state.mode='postal'});
- tl.to('#land',{opacity:0,duration:.4,onComplete:()=>$('#land').style.visibility='hidden'})
-   .set('#frame',{display:'flex',opacity:0}).to('#frame',{opacity:1,duration:.5},.9)
-   .to(canvas,{clipPath:inset(),duration:1.2,ease:'power3.inOut'},.2).to(cp,{...camPostal,duration:1.4,ease:'power3.inOut'},.2).to(look,{x:0,y:2.6,z:0,duration:1.2},.2)}
-$('#enter').onclick=entrar;$('#back').onclick=volver;
+/* ============ Modelos en la pista: rata bailando, rata gorda y perro ============ */
+const mixers = [];
+const actores = { bailarina: null, gorda: null, perro: null };
+
+function cajaReal(obj, ref) {
+  obj.updateMatrixWorld(true);
+  const vs = [], v = new THREE.Vector3();
+  obj.traverse(o => {
+    if (!o.isMesh || !o.geometry.attributes.position) return;
+    const p = o.geometry.attributes.position;
+    const esRef = ref && o.name.indexOf(ref) >= 0;
+    const piel = o.isSkinnedMesh && typeof o.boneTransform === 'function';
+    if (piel) o.skeleton.update();
+    for (let i = 0; i < p.count; i++) {
+      if (piel) o.boneTransform(i, v); else v.fromBufferAttribute(p, i);
+      v.applyMatrix4(o.matrixWorld);
+      vs.push(v.x, v.y, v.z, esRef ? 1 : 0);
+    }
+  });
+  let y0 = Infinity;
+  for (let i = 0; i < vs.length; i += 4) if ((!ref || vs[i + 3]) && vs[i + 1] < y0) y0 = vs[i + 1];
+  const box = new THREE.Box3();
+  for (let i = 0; i < vs.length; i += 4) if (vs[i + 1] >= y0 - 1e-4) box.expandByPoint(v.set(vs[i], vs[i + 1], vs[i + 2]));
+  if (ref) {
+    const b2 = new THREE.Box3();
+    for (let i = 0; i < vs.length; i += 4) if (vs[i + 3]) b2.expandByPoint(v.set(vs[i], vs[i + 1], vs[i + 2]));
+    box.min.x = b2.min.x; box.max.x = b2.max.x; box.min.z = b2.min.z; box.max.z = b2.max.z;
+  }
+  return box;
+}
+
+function cargarActor({ key, url, alto, ancho, x, z, rotY, suelo, baila }) {
+  return new Promise(res => {
+    if (!THREE.GLTFLoader) { console.warn('Falta GLTFLoader'); return res(); }
+    new THREE.GLTFLoader().load(url, gltf => {
+      const m = gltf.scene;
+      const box = cajaReal(m, suelo);
+      if (box.isEmpty()) return res();
+      const size = box.getSize(new THREE.Vector3());
+      const c = box.getCenter(new THREE.Vector3());
+      const k = alto ? alto / size.y : ancho / size.x;
+
+      m.scale.setScalar(k);
+      m.position.set(-c.x * k, -box.min.y * k, -c.z * k);
+      m.traverse(o => { if (o.isMesh) o.frustumCulled = false; });
+
+      const pivot = new THREE.Group();
+      pivot.add(m);
+      pivot.position.set(x, 0, z);
+      pivot.rotation.y = rotY;
+      pistaGroup.add(pivot);
+      actores[key] = pivot;
+
+      if (baila && gltf.animations.length) {
+        const mx = new THREE.AnimationMixer(m);
+        mx.clipAction(gltf.animations[0]).play();
+        mixers.push(mx);
+      }
+      res();
+    }, undefined, e => {
+      console.warn('No se pudo cargar ' + url, e);
+      res();
+    });
+  });
+}
+
+const modelosP = Promise.all([
+  // Rata bailarina al centro de la pista (pisando el disco, y = 0)
+  cargarActor({ key: 'bailarina', url: '/models/rat_dancing.glb', alto: .95, x: 0, y: 0, z: 0, rotY: 0, baila: true }),
+  // Segunda rata (gorda) afuera de la pista a la izquierda, pisando el suelo (y = -0.08)
+  cargarActor({ key: 'gorda', url: '/models/robert_the_fat_rat.glb', suelo: 'rat2', alto: .55, x: -3.9, y: -7, z: .6, rotY: .75 }),
+  // Perro afuera de la pista a la derecha, pisando el suelo (y = -0.08)
+  cargarActor({ key: 'perro', url: '/models/dog_pooping.glb', ancho: 1.15, x: -3.6, y: -5, z:-.5
+   , rotY: -.75 })
+]);
+
+/* ============ Estado y layout ============ */
+const state = { mode: 'postal', mx: 0, my: 0, pulse: 0, off: 0 };
+const camPostal = { x: 0, y: 2.6, z: 15, ty: 2.6 }, SHOT = { cam: { x: 0, y: 2.4, z: 8.6 }, look: { x: 0, y: .9, z: 3.2 } };
+const look = new THREE.Vector3(0, 2.6, 0), cp = { ...camPostal };
+
+function frameSize() { return { w: Math.min(360, innerWidth * .8), h: Math.min(580, innerHeight * .74) }; }
+function inset() { const { w, h } = frameSize(), l = (innerWidth - w) / 2, t = (innerHeight - h) / 2; return `inset(${t}px ${l}px ${t}px ${l}px round 16px)`; }
+function layout() {
+  const { w, h } = frameSize();
+  Object.assign($('#frame').style, { width: w + 'px', height: h + 'px' });
+  renderer.setSize(innerWidth, innerHeight, false);
+  cam.aspect = innerWidth / innerHeight;
+  cam.updateProjectionMatrix();
+  if (state.mode == 'postal') canvas.style.clipPath = inset();
+}
+addEventListener('resize', layout);
+const offX = () => innerWidth > 760 ? .2 : 0;
+
+/* ============ Juego: baila con las flechas y la rata suelta datos de cumbia ============ */
+const DATOS = [
+  { t: 'La silla del baile', x: 'En los bailes sonideros la gente se sienta en sillas de plástico y se levanta en cuanto suena su cumbia. La calle se vuelve pista.' },
+  { t: 'Saludos al micrófono', x: 'El sonidero manda saludos y dedicatorias por el micrófono: nombres de barrios, familias y amigos, a veces para quienes están lejos, hasta en Estados Unidos.' },
+  { t: 'Del Caribe a la calle', x: 'La cumbia nace en la costa caribe de Colombia, con tambores africanos, flautas indígenas y melodías españolas. En barrios de la Ciudad de México, como Tepito, los sonideros la hicieron suya.' },
+  { t: 'El sonido es el escenario', x: 'Un sonido es un equipo móvil: torres de bocinas, luces, truss y pantallas. Llega al barrio, se monta en la calle y empieza la fiesta.' },
+  { t: 'Lenta y con eco', x: 'En los bailes de barrio la cumbia suele tocarse más lenta y con eco y reverberación. Es un sello de los sonideros: la rola se alarga para bailar.' }
+];
+const FLECHAS = [{ k: 'ArrowLeft', a: 'a', g: '←' }, { k: 'ArrowUp', a: 'w', g: '↑' }, { k: 'ArrowDown', a: 's', g: '↓' }, { k: 'ArrowRight', a: 'd', g: '→' }];
+const NIVELES = [
+  { pasos: 5, len: 1, t: 1.5, n: 'Se cuela', h: 'Nadie la invitó. Entró por debajo de las sillas cuando sonaba la primera cumbia de la noche, y nadie se dio cuenta.', d: 'Pulsa la flecha antes de que se acabe el círculo. Cinco pasos seguidos sueltan un dato. Tienes tres corazones.' },
+  { pasos: 6, len: 1, t: 1.15, n: 'Primer paso', h: 'Un pie, luego el otro. La rata no sabe bailar, pero el ritmo le sube por la cola y ya no hay vuelta atrás.', d: 'Más rápido: el círculo se vacía antes.' },
+  { pasos: 6, len: 2, t: 2.1, n: 'La pista es suya', h: 'Las luces la encuentran. La gente hace un círculo y deja de bailar para mirarla.', d: 'Ahora de dos en dos: pulsa las flechas en orden.' },
+  { pasos: 7, len: 2, t: 1.7, n: 'Todos miran', h: 'El perro la mira de reojo. La rata gorda aplaude desde la orilla. En el barrio, nadie se queda sin baile.', d: 'De dos en dos y más rápido.' },
+  { pasos: 8, len: 3, t: 2.3, n: 'Última canción', h: 'Ya casi amanece en la cuadra. Falta un último paso antes de que se acabe la música.', d: '¡De tres en tres! Último nivel.' }
+];
+const RING = 276;
+const G = { on: false, lee: false, espera: false, seq: [], pos: 0, datos: 0, prog: 0, vidas: 3, combo: 0, best: 0, score: 0 };
+const NV = () => NIVELES[Math.min(G.datos, NIVELES.length - 1)];
+
+function pintaSlots() {
+  $('#tl').innerHTML = DATOS.map((d, i) => `<button data-i="${i}" ${i < G.datos ? 'class="on"' : 'disabled'}><b>${String(i + 1).padStart(2, '0')}</b><span>${i < G.datos ? d.t : '???'}</span></button>`).join('');
+  $('#anum').textContent = G.datos + '/5';
+  pintaHUD();
+}
+function pintaHUD() {
+  $('#combo').innerHTML = `Combo <b>x${G.combo}</b> · ${G.score} pts · <span class="vidas">${'♥'.repeat(G.vidas)}${'♡'.repeat(3 - G.vidas)}</span>`;
+  $('#prog').innerHTML = Array.from({ length: NV().pasos }, (_, i) => `<i class="${i < G.prog ? 'on' : ''}"></i>`).join('');
+}
+function pintaCap() {
+  const c = $('#cap');
+  c.style.fontSize = [58, 58, 40, 32][G.seq.length] + 'px';
+  c.innerHTML = G.seq.map((i, k) => `<i class="${k < G.pos ? 'hecho' : ''}">${FLECHAS[i].g}</i>`).join('');
+}
+function mostrar(t, x, i = '') {
+  gsap.timeline()
+    .to('.acto-txt .tx', { opacity: 0, y: 10, duration: .2 })
+    .add(() => { $('#atit').textContent = t; $('#atxt').textContent = x; $('#ains').textContent = i; $('#ains').style.display = i ? 'block' : 'none'; })
+    .to('.acto-txt .tx', { opacity: 1, y: 0, duration: .5, ease: 'power3.out' });
+}
+function flash(m, ok) {
+  const e = $('#msg');
+  e.textContent = m;
+  e.className = 'ui ' + (ok ? 'ok' : 'no');
+  gsap.fromTo(e, { opacity: 1, y: 0, scale: .8 }, { opacity: 0, y: -30, scale: 1.1, duration: .7, ease: 'power2.out' });
+}
+function grito() {
+  Audio.sfx('grito');
+  gsap.fromTo(state, { pulse: 1 }, { pulse: 0, duration: .9, ease: 'power2.out' });
+  gsap.fromTo(ball.scale, { x: 1.6, y: 1.6, z: 1.6 }, { x: 1, y: 1, z: 1, duration: .7, ease: 'elastic.out(1,.4)' });
+}
+
+function nuevaTecla() {
+  if (!G.on) return;
+  const n = NV();
+  G.seq = Array.from({ length: n.len }, () => Math.floor(Math.random() * 4));
+  G.pos = 0;
+  pintaCap();
+  $('#key').classList.add('vis');
+  gsap.killTweensOf('#ring');
+  gsap.fromTo('#ring', { strokeDashoffset: 0 }, { strokeDashoffset: RING, duration: n.t, ease: 'none', onComplete: () => fallo('¡Tarde!') });
+  gsap.fromTo('#cap', { scale: .7 }, { scale: 1, duration: .25, ease: 'back.out(3)' });
+}
+
+function presionar(i) {
+  if (!G.on || !G.seq.length) return;
+  if (i != G.seq[G.pos]) return fallo('¡Otra!');
+  G.pos++;
+  baila(i);
+  Audio.sfx('pick');
+  if (G.pos < G.seq.length) return pintaCap();
+  gsap.killTweensOf('#ring');
+  acierto();
+}
+
+function baila(i) {
+  const d = actores.bailarina, f = actores.gorda;
+  if (!d) return;
+  gsap.killTweensOf([d.position, d.rotation, d.scale]);
+  d.position.set(0, 0, 0); d.rotation.set(0, 0, 0); d.scale.set(1, 1, 1);
+  const o = [{ x: -.5, rz: .35 }, { y: .6, ry: Math.PI * 2 }, { sy: .7 }, { x: .5, rz: -.35 }][i];
+  const y = { duration: .14, yoyo: true, repeat: 1, ease: 'power2.out' };
+  if (o.x) gsap.to(d.position, { x: o.x, ...y });
+  if (o.rz) gsap.to(d.rotation, { z: o.rz, ...y });
+  if (o.y) gsap.to(d.position, { y: o.y, ...y });
+  if (o.sy) gsap.to(d.scale, { y: o.sy, ...y });
+  if (o.ry) gsap.to(d.rotation, { y: o.ry, duration: .32, ease: 'power2.inOut', onComplete: () => d.rotation.y = 0 });
+  if (f) {
+    gsap.killTweensOf(f.position);
+    f.position.y = 0;
+    gsap.to(f.position, { y: .2, ...y });
+  }
+  gsap.fromTo(state, { pulse: .4 }, { pulse: 0, duration: .4 });
+}
+
+function acierto() {
+  G.combo++;
+  G.best = Math.max(G.best, G.combo);
+  G.score += 10 * G.seq.length * Math.min(G.combo, 8);
+  G.prog++;
+  G.seq = [];
+  flash('¡Bien!', true);
+  pintaHUD();
+  G.prog >= NV().pasos ? disparar() : gsap.delayedCall(.12, nuevaTecla);
+}
+
+function fallo(m) {
+  if (!G.on || !G.seq.length) return;
+  gsap.killTweensOf('#ring');
+  G.combo = 0; G.prog = 0; G.vidas--; G.seq = [];
+  flash(m, false);
+  Audio.sfx('mal');
+  pintaHUD();
+  gsap.fromTo('#key', { x: -8 }, { x: 0, duration: .4, ease: 'elastic.out(1.2,.3)' });
+  G.vidas <= 0 ? perder() : gsap.delayedCall(.5, nuevaTecla);
+}
+
+function perder() {
+  G.on = false;
+  $('#key').classList.remove('vis');
+  mostrar('Se acabó la rola', 'La música sigue, pero la rata perdió el paso.', 'Te quedaste sin corazones. Vuelve a intentar este nivel.');
+  $('#again').textContent = 'Reintentar nivel';
+  $('#again').style.display = 'block';
+}
+
+function disparar() {
+  G.on = false;
+  const d = DATOS[G.datos];
+  G.datos++; G.prog = 0;
+  $('#key').classList.remove('vis');
+  const p = new THREE.Vector3(0, 1.1, 3.2).project(cam);
+  const c = document.createElement('div');
+  c.className = 'dato'; c.textContent = d.t;
+  document.body.appendChild(c);
+  const cx = innerWidth > 760 ? (Math.min(440, innerWidth * .44) + innerWidth) / 2 : innerWidth / 2;
+  gsap.set(c, { left: (p.x * .5 + .5) * innerWidth, top: (-p.y * .5 + .5) * innerHeight, xPercent: -50, yPercent: -50, scale: .2, rotation: -8 });
+  gsap.timeline({ onComplete: () => { c.remove(); leer(d); } })
+    .to(c, { scale: 1.1, y: -90, duration: .35, ease: 'back.out(2)' })
+    .to(c, { left: cx, top: innerHeight * .45, y: 0, scale: 1.3, rotation: 0, duration: .6, ease: 'power3.in' }, '+=.2');
+  grito();
+}
+
+function leer(d) {
+  G.lee = true;
+  pintaSlots();
+  Audio.sfx('save');
+  $('#lee small').textContent = `Dato ${G.datos} de ${DATOS.length}`;
+  $('#lee h3').textContent = d.t;
+  $('#lee p').textContent = d.x;
+  $('#sigue').textContent = G.datos < DATOS.length ? 'Siguiente nivel ▸' : 'Terminar ▸';
+  $('#lee').style.display = 'block';
+  gsap.fromTo('#lee', { opacity: 0, y: 30, scale: .92 }, { opacity: 1, y: 0, scale: 1, duration: .5, ease: 'back.out(1.6)' });
+}
+
+function continuar() {
+  if (!G.lee) return;
+  G.lee = false;
+  gsap.to('#lee', { opacity: 0, y: 20, duration: .25, onComplete: () => $('#lee').style.display = 'none' });
+  if (G.datos >= DATOS.length) return ganar();
+  Audio.cambiar(G.datos);
+  iniciarNivel();
+}
+
+function ganar() {
+  G.on = false;
+  grito();
+  gsap.delayedCall(.5, grito);
+  mostrar('¡La pista es suya!', 'Amanece en la cuadra. La rata se escapa entre las sillas, pero la cumbia se queda sonando.', `Juntaste los cinco datos · combo máximo x${G.best} · ${G.score} pts`);
+  $('#again').textContent = 'Jugar otra vez';
+  $('#again').style.display = 'block';
+}
+
+function iniciarNivel() {
+  gsap.killTweensOf(nuevaTecla);
+  Object.assign(G, { vidas: 3, prog: 0, combo: 0, seq: [] });
+  $('#again').style.display = 'none';
+  pintaHUD();
+  const N = Math.min(G.datos, 4) + 1;
+  mostrar(NV().n, NV().h, NV().d);
+  const b = $('#nivel');
+  b.textContent = 'Nivel ' + N;
+  gsap.fromTo(b, { opacity: 1, scale: .6 }, { opacity: 0, scale: 1.2, duration: 1.4, ease: 'power2.out' });
+  G.on = true;
+  gsap.delayedCall(1.6, nuevaTecla);
+}
+
+function preparar() {
+  gsap.killTweensOf(nuevaTecla);
+  Object.assign(G, { on: false, lee: false, espera: true, datos: 0, score: 0, best: 0, vidas: 3, prog: 0, combo: 0, seq: [] });
+  $('#lee').style.display = 'none';
+  $('#again').style.display = 'none';
+  $('#key').classList.remove('vis');
+  pintaSlots();
+  if (Audio.cur !== 0) Audio.cambiar(0);
+  mostrar(NIVELES[0].n, NIVELES[0].h, NIVELES[0].d);
+  $('#empezar').style.display = 'block';
+}
+
+function empezar() {
+  if (!G.espera) return;
+  G.espera = false;
+  $('#empezar').style.display = 'none';
+  iniciarNivel();
+}
+
+function detener() {
+  G.on = false; G.lee = false; G.espera = false;
+  $('#empezar').style.display = 'none';
+  gsap.killTweensOf('#ring');
+  gsap.killTweensOf(nuevaTecla);
+  $('#key').classList.remove('vis');
+  $('#lee').style.display = 'none';
+}
+
+/* ============ Transiciones postal ⇄ juego ============ */
+function entrar() {
+  if (state.mode != 'postal') return;
+  state.mode = 'entrando';
+  Audio.start();
+  Audio.sfx('in');
+  gsap.timeline({ onComplete: () => { state.mode = 'landing'; canvas.style.clipPath = 'none'; preparar(); } })
+    .to('#frame', { opacity: 0, duration: .5, onComplete: () => $('#frame').style.display = 'none' })
+    .to(canvas, { clipPath: 'inset(0px 0px 0px 0px round 0px)', duration: 1.6, ease: 'power3.inOut' }, .2)
+    .to(cp, { ...SHOT.cam, duration: 2, ease: 'power3.inOut' }, .2)
+    .to(look, { ...SHOT.look, duration: 2, ease: 'power3.inOut' }, .2)
+    .to(state, { off: offX(), duration: 1.6, ease: 'power3.inOut' }, .2)
+    .set('#land', { visibility: 'visible' }, 1.2)
+    .to('#land', { opacity: 1, duration: .8 }, 1.2);
+}
+
+function volver() {
+  if (state.mode != 'landing') return;
+  state.mode = 'saliendo';
+  detener();
+  canvas.style.clipPath = 'inset(0px 0px 0px 0px round 0px)';
+  gsap.timeline({ onComplete: () => state.mode = 'postal' })
+    .to('#land', { opacity: 0, duration: .4, onComplete: () => $('#land').style.visibility = 'hidden' })
+    .set('#frame', { display: 'flex', opacity: 0 })
+    .to('#frame', { opacity: 1, duration: .5 }, .9)
+    .to(canvas, { clipPath: inset(), duration: 1.2, ease: 'power3.inOut' }, .2)
+    .to(cp, { ...camPostal, duration: 1.4, ease: 'power3.inOut' }, .2)
+    .to(look, { x: 0, y: 2.6, z: 0, duration: 1.2 }, .2)
+    .to(state, { off: 0, duration: 1, ease: 'power3.inOut' }, .2);
+}
 
 /* ============ Interacción ============ */
-const ray=new THREE.Raycaster(),mv=new THREE.Vector2();
-function pick(e){if(state.mode!='landing')return null;mv.set(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);ray.setFromCamera(mv,cam);
- const hit=ray.intersectObjects(sillas,true)[0];if(!hit)return null;let o=hit.object;while(o&&o.userData.i===undefined)o=o.parent;return o}
-addEventListener('pointermove',e=>{state.mx=e.clientX/innerWidth*2-1;state.my=e.clientY/innerHeight*2-1;const h=pick(e);state.hover=h;canvas.style.cursor=h?'pointer':'default'});
-canvas.addEventListener('click',e=>{const h=pick(e);if(h)openNote(h.userData.i)});
-addEventListener('keydown',e=>{const k=e.key.toLowerCase();
- if(k=='enter'&&state.mode=='postal')entrar();
- else if(k=='m')Audio.set(!Audio.on);
- else if(k=='s'&&state.mode=='landing')toggleSet();
- else if(k=='c'&&state.mode=='landing')toggleSongs();
- else if(k==' '&&state.mode=='landing'){e.preventDefault();grito()}
- else if(k=='escape'){if(state.current!==null)closeNote();else if($('#set').style.display=='block')show('#set',0);else if($('#songs').style.display=='block')show('#songs',0);else volver()}});
+$('#enter').onclick = entrar;
+$('#back').onclick = volver;
+$('#again').onclick = () => G.datos >= DATOS.length ? preparar() : iniciarNivel();
+$('#empezar').onclick = empezar;
+$('#sigue').onclick = continuar;
+$('#mute').onclick = () => Audio.set(!Audio.on);
+$('#pad').onclick = e => { const b = e.target.closest('button'); if (b && state.mode == 'landing') presionar(+b.dataset.i); };
+$('#tl').onclick = e => { const b = e.target.closest('button.on'); if (b && state.mode == 'landing') { const d = DATOS[+b.dataset.i]; mostrar(d.t, d.x); } };
+addEventListener('pointermove', e => { state.mx = e.clientX / innerWidth * 2 - 1; state.my = e.clientY / innerHeight * 2 - 1; });
+addEventListener('keydown', e => {
+  const k = e.key, kl = k.toLowerCase();
+  if (kl == 'enter' && state.mode == 'postal') entrar();
+  else if (kl == 'm') Audio.set(!Audio.on);
+  else if (G.lee && (kl == 'enter' || k == ' ')) { e.preventDefault(); continuar(); }
+  else if (G.espera && (kl == 'enter' || k == ' ')) { e.preventDefault(); empezar(); }
+  else if (state.mode == 'landing') {
+    const i = FLECHAS.findIndex(f => f.k == k || f.a == kl);
+    if (i >= 0) { e.preventDefault(); presionar(i); }
+    else if (kl == 'escape') volver();
+  }
+});
 
 /* ============ Loop ============ */
-const clock=new THREE.Clock();let ph=0;
-function frame(){const dt=clock.getDelta(),t=clock.elapsedTime;
- const A=Audio.analyse(dt),beat=A.bass;mixers.forEach(mx=>{mx.timeScale=.7+A.bass*1.3+A.kick*.8;mx.update(dt)});calleAnim(t);ph+=dt*(.9+A.mid*3);
- beams.forEach((b,i)=>{b.rotation.z=Math.sin(ph+i*1.7)*(.4+A.mid*.6);b.rotation.x=Math.cos(ph*.8+i)*.35;b.children[0].material.opacity=.07+.3*A.bass+.2*A.kick+.18*state.pulse});
- pls.forEach((l,i)=>l.intensity=.9+3*A.bass+2.2*A.kick+2*state.pulse+Math.sin(t*2+i)*.2);
- ball.rotation.y=t*.8+A.mid;ball.position.y=5.6+A.kick*.3;led.emissiveIntensity=.8+3*A.bass+2*A.kick;decks.forEach((d,i)=>d.rotation.y=t*(i?1.4:-1.4));
- banner.children.forEach((m,i)=>m.rotation.z=Math.sin(t*2+i)*(.15+A.high*1.2));
- crowd.forEach((c,i)=>{const y=.65+Math.abs(Math.sin(t*3.1+c.p))*(.08+.3*beat+.2*A.kick+.25*state.pulse);
-  dm.position.set(c.x,y,c.z);dm.rotation.set(0,0,Math.sin(t*3.1+c.p)*.06);dm.updateMatrix();body.setMatrixAt(i,dm.matrix);
-  dm.position.y=y+.85;dm.updateMatrix();head.setMatrixAt(i,dm.matrix)});
- body.instanceMatrix.needsUpdate=head.instanceMatrix.needsUpdate=true;
- sillas.forEach(s=>{const r0=s.userData.rot0;if(r0===undefined)return;   // el objeto elegido gira despacio para verlo por todos lados
-  if(state.current===s.userData.i)s.rotation.y+=dt*.8;else{const d=Math.atan2(Math.sin(r0-s.rotation.y),Math.cos(r0-s.rotation.y));s.rotation.y+=d*Math.min(1,dt*3)}});
- sillas.forEach(s=>{const r=s.userData.ring,h=state.hover===s;r.position.y=(s.userData.ry||2.35)+Math.sin(t*3+s.userData.i)*.08;r.scale.setScalar(h?1.35:1);r.rotation.z=t*2;r.visible=state.mode=='landing'||state.mode=='entrando'});
- // cámara: paralaje con el mouse
- const px=state.mode=='landing'&&state.current===null?state.mx*1.2:0,py=state.mode=='landing'&&state.current===null?-state.my*.4:0;
- cam.position.set(cp.x+px,cp.y+py,cp.z);if(state.mode=='postal')look.set(0,cp.ty,0);cam.lookAt(look);
- renderer.render(scene,cam);requestAnimationFrame(frame)}
+const clock = new THREE.Clock();
+let ph = 0;
+
+function frame() {
+  const dt = clock.getDelta(), t = clock.elapsedTime;
+  const A = Audio.analyse(dt), beat = A.bass;
+
+  mixers.forEach(mx => { mx.timeScale = .7 + A.bass * 1.3 + A.kick * .8; mx.update(dt); });
+  calleAnim(t);
+  ph += dt * (.9 + A.mid * 3);
+
+  beams.forEach((b, i) => {
+    b.rotation.z = Math.sin(ph + i * 1.7) * (.4 + A.mid * .6);
+    b.rotation.x = Math.cos(ph * .8 + i) * .35;
+    b.children[0].material.opacity = .07 + .3 * A.bass + .2 * A.kick + .18 * state.pulse;
+  });
+
+  pls.forEach((l, i) => l.intensity = .9 + 3 * A.bass + 2.2 * A.kick + 2 * state.pulse + Math.sin(t * 2 + i) * .2);
+  ball.rotation.y = t * .8 + A.mid;
+  ball.position.y = 5.6 + A.kick * .3;
+  led.emissiveIntensity = .8 + 3 * A.bass + 2 * A.kick;
+  decks.forEach((d, i) => d.rotation.y = t * (i ? 1.4 : -1.4));
+  banner.children.forEach((m, i) => m.rotation.z = Math.sin(t * 2 + i) * (.15 + A.high * 1.2));
+
+  crowd.forEach((c, i) => {
+    const y = .65 + Math.abs(Math.sin(t * 3.1 + c.p)) * (.08 + .3 * beat + .2 * A.kick + .25 * state.pulse);
+    dm.position.set(c.x, y, c.z);
+    dm.rotation.set(0, 0, Math.sin(t * 3.1 + c.p) * .06);
+    dm.updateMatrix();
+    body.setMatrixAt(i, dm.matrix);
+    dm.position.y = y + .85;
+    dm.updateMatrix();
+    head.setMatrixAt(i, dm.matrix);
+  });
+  body.instanceMatrix.needsUpdate = head.instanceMatrix.needsUpdate = true;
+
+  const px = state.mode == 'landing' ? state.mx * 1.2 : 0;
+  const py = state.mode == 'landing' ? -state.my * .4 : 0;
+  cam.position.set(cp.x + px, cp.y + py, cp.z);
+  if (state.mode == 'postal') look.set(0, cp.ty, 0);
+  cam.lookAt(look);
+
+  pista.rotation.y += dt * (.25 + A.mid * 1.5);
+  pistaM.emissiveIntensity = .2 + A.bass * 1.1 + A.kick * .5;
+
+  if (state.off > .001) cam.setViewOffset(innerWidth, innerHeight, -innerWidth * state.off, 0, innerWidth, innerHeight);
+  else cam.clearViewOffset();
+
+  renderer.render(scene, cam);
+  requestAnimationFrame(frame);
+}
 
 /* ============ Arranque ============ */
-layout();setUI();songsUI();cam.position.set(camPostal.x,camPostal.y,camPostal.z);
-let p=0;const iv=setInterval(()=>{p=Math.min(100,p+7+Math.random()*10);$('#pct').textContent=Math.floor(p);
- if(p>=100){clearInterval(iv);Promise.all([modelP,ratasP,dogP,document.fonts?Promise.all([document.fonts.load('700 20px "Oleo Script"'),document.fonts.ready]):Promise.resolve()]).then(()=>{drawScreen();scrTex.needsUpdate=true;gsap.to('#load',{opacity:0,duration:.6,onComplete:()=>$('#load').remove()})})}},90);
+layout();
+pintaSlots();
+gsap.set(['#key', '#msg', '#combo', '#pad', '#lee', '#nivel'], { xPercent: -50 });
+gsap.set('#lee', { yPercent: -50 });
+cam.position.set(camPostal.x, camPostal.y, camPostal.z);
+
+let p = 0;
+const iv = setInterval(() => {
+  p = Math.min(100, p + 7 + Math.random() * 10);
+  $('#pct').textContent = Math.floor(p);
+  if (p >= 100) {
+    clearInterval(iv);
+    Promise.all([
+      modelosP,
+      document.fonts ? Promise.all([document.fonts.load('700 20px "Oleo Script"'), document.fonts.ready]) : Promise.resolve()
+    ]).then(() => {
+      drawScreen();
+      scrTex.needsUpdate = true;
+      gsap.to('#load', { opacity: 0, duration: .6, onComplete: () => $('#load').remove() });
+    });
+  }
+}, 90);
+
 frame();
