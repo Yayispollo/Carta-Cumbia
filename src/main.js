@@ -5,7 +5,7 @@ const LOW=/gpu=0/.test(location.search);
 const $=s=>document.querySelector(s);
 
 /* ============ Audio: canción real + analizador ============ */
-// Las 5 canciones están en la carpeta de audio. El nombre en "f" debe ser IGUAL al de tu archivo.
+// Las 5 canciones están en la carpeta de audio. 
 const AUDIO_DIR='/audio/';
 const CANCIONES=[
  {t:'Tiene espinas el rosal',f:'tiene-espinas-el-rosal.wav'},
@@ -165,7 +165,7 @@ let calleAnim=()=>{};
  let x1=-54;while(x1<54){const w=R(5,9);edificio(x1+w/2,w,R(6,13),-20.5,false);x1+=w+R(.1,.6)}
  x1=-60;while(x1<60){const w=R(7,13);edificio(x1+w/2,w,R(14,23),-31,true);x1+=w+.2}
 
- // faroles chuecos (uno parpadea, otro está fundido) + sus reflejos en el charco
+ // faroles y guirnaldas de focos
  const parp=[],poste=[-14,-7,7,14];
  poste.forEach((x,i)=>{const p=new THREE.Mesh(new THREE.CylinderGeometry(.08,.11,5.4,8),M(0x22182c));p.position.set(x,2.7,-8.6);p.rotation.z=R(-.07,.07);scene.add(p);
   const l=new THREE.Mesh(new THREE.SphereGeometry(.2,10,8),new THREE.MeshBasicMaterial({color:i==2?0x2a2430:0xffb347}));l.position.set(x+p.rotation.z*-2.7,5.5,-8.6);scene.add(l);
