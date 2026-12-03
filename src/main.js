@@ -4,7 +4,7 @@ const PAL={noche:0x0a0050,rojo:0xff3131,amarillo:0xffde59,turquesa:0xff66c4,hues
 const LOW=/gpu=0/.test(location.search);
 const $=s=>document.querySelector(s);
 
-/* ============ Audio: canción real + analizador ============ */
+/* ============ Audio ============ */
 // Las 5 canciones están en la carpeta de audio. 
 const AUDIO_DIR='/audio/';
 const CANCIONES=[
@@ -26,10 +26,10 @@ const Audio={cur:0,ctx:null,master:null,an:null,data:null,el:null,on:true,avg:.2
  band(a,b){let s=0;for(let i=a;i<b;i++)s+=this.data[i];return s/(b-a)/255},
  analyse(dt){if(!this.an||this.el.paused){this.kick=Math.max(0,this.kick-dt*3);this.bass*=.9;this.mid*=.9;this.high*=.9;return this}
   this.an.getByteFrequencyData(this.data);
-  // bandas (bin ≈ 43 Hz): graves, medios, agudos
+  // bandas 
   const b=this.band(1,7),m=this.band(7,40),h=this.band(40,150),k=1-Math.exp(-dt*14);
   this.bass+=(b-this.bass)*k;this.mid+=(m-this.mid)*k;this.high+=(h-this.high)*k;
-  // detección de golpe: grave por encima de su promedio reciente
+  // detección de golpe
   const now=this.ctx.currentTime;this.avg+=(b-this.avg)*(1-Math.exp(-dt*1.5));
   if(b>this.avg*1.25&&b>.45&&now-this.last>.22){this.kick=1;this.last=now}
   this.kick=Math.max(0,this.kick-dt*3.5);return this},
@@ -67,7 +67,7 @@ const led=M(PAL.rojo,{emissive:PAL.rojo,emissiveIntensity:1.6});
 // pantalla de fondo
 const sc=document.createElement('canvas');sc.width=1024;sc.height=360;const g=sc.getContext('2d');
 function drawScreen(){g.fillStyle='#1800ad';g.fillRect(0,0,1024,360);g.strokeStyle='#ff66c4';g.lineWidth=10;g.strokeRect(10,10,1004,340);
-g.textAlign='center';g.fillStyle='#ffde59';g.font='700 110px "Oleo Script", Georgia, serif';g.fillText('Se coló',512,160);g.fillStyle='#ff66c4';g.font='700 70px "Oleo Script", Georgia, serif';g.fillText('al baile',512,260)}
+g.textAlign='center';g.fillStyle='#fff4d2';g.font='700 110px "Oleo Script", Georgia, serif';g.fillText('Se coló',512,160);g.fillStyle='#ff66c4';g.font='700 70px "Oleo Script", Georgia, serif';g.fillText('al baile',512,260)}
 drawScreen();
 const scrTex=new THREE.CanvasTexture(sc);
 const scr=new THREE.Mesh(new THREE.PlaneGeometry(7,2.45),new THREE.MeshBasicMaterial({map:scrTex}));scr.position.set(0,4.2,-4.8);scene.add(scr);
@@ -81,7 +81,10 @@ B(3.4,1,1.3,M(0x1c1c22),0,1.3,-1.2);
 const tt=M(0xdddddd,{metalness:.6,roughness:.3});
 const decks=[-1,1].map(x=>{const d=new THREE.Mesh(new THREE.CylinderGeometry(.42,.42,.06,32),tt);d.position.set(x,1.85,-1.2);scene.add(d);return d});
 B(.7,.1,.5,M(PAL.turquesa,{emissive:PAL.turquesa,emissiveIntensity:.8}),0,1.82,-1.2);
-B(1,.7,.06,M(0x9ee),-2.05,2.3,-1.5);B(1,.7,.06,M(0xfc4),2.05,2.3,-1.5).rotation.y=-.3;
+// pantallitas de la consola 
+const monM=[0x0009ee,0x000fc4].map(c=>M(c,{emissive:c,emissiveIntensity:.6,roughness:.4}));
+const mon1=B(1,.7,.06,monM[0],-2.05,2.3,-1.5);
+const mon2=B(1,.7,.06,monM[1],2.05,2.3,-1.5);mon2.rotation.y=-.3;
 
 // cabezas móviles + haces
 const beams=[-4.5,-1.5,1.5,4.5].map((x,i)=>{const gr=new THREE.Group();gr.position.set(x,6.1,-4.2);
@@ -102,7 +105,7 @@ for(let i=0;i<22;i++){const x=-9+i*.86,m=new THREE.Mesh(new THREE.PlaneGeometry(
 let calleAnim=()=>{};
 (function calle(){
  const R=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.floor(Math.random()*a.length)];
- scene.fog.near=18;scene.fog.far=75;                       // niebla más lejana para que el fondo se vea
+ scene.fog.near=18;scene.fog.far=75;                      
  const col5=[0xff3131,0xffde59,0xff66c4,0x4a2cff,0xf7ecd8],papel=['#ff66c4','#ff66c4','#ffde59','#f7ecd8','#ff3131'];
  const rep=(t,x,y)=>{t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(x,y);return t};
  const suelo=(w,d,mat,x,y,z)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(w,d),mat);m.rotation.x=-Math.PI/2;m.position.set(x,y,z);scene.add(m);return m};
@@ -141,7 +144,7 @@ let calleAnim=()=>{};
  // papeles y basura regada
  for(let i=0;i<40;i++){const q=new THREE.Mesh(new THREE.PlaneGeometry(R(.2,.4),R(.2,.5)),new THREE.MeshBasicMaterial({color:new THREE.Color(pick(papel)).multiplyScalar(.55),side:THREE.DoubleSide}));q.rotation.set(-Math.PI/2,0,R(0,6.28));q.position.set(R(-24,24),.07,R(-16.5,-7));scene.add(q)}
 
- // fachadas sucias: humedad, pintura descascarada, ventanas tapiadas o rotas, carteles, grafiti y cortinas oxidadas
+ // fachadas sucias
  const TAGS=['CUMBIA','SONIDERO','BARRIO','VIVA','FIESTA','RATAS','ZONA','!!'];
  function fachada(w,h,lejos){
   const W=256,H=Math.max(128,Math.min(512,Math.round(256*h/w))),cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');
@@ -209,12 +212,12 @@ let calleAnim=()=>{};
   fuego.forEach((f,i)=>{f.material.opacity=.7+.3*Math.sin(t*(13+i*5)+i)*Math.sin(t*7)});}
 })();
 
-// público (instancias)
+// público 
 const N=70,body=new THREE.InstancedMesh(new THREE.CylinderGeometry(.26,.3,1.3,8),M(0x0a0509),N),head=new THREE.InstancedMesh(new THREE.SphereGeometry(.2,10,8),M(0x2a1520),N);
 scene.add(body,head);const crowd=[];for(let i=0;i<N;i++){let x,z;do{x=-8+Math.random()*16;z=1.6+Math.random()*5}while(Math.hypot(x,z-3.2)<4.2);crowd.push({x,z,p:Math.random()*6})};
 const dm=new THREE.Object3D();
 
-// sillas Corona (proporcionales a la gente de 1.70m: asiento a ~0.46m, respaldo total a ~0.88m)
+// sillas Corona 
 const logoC = document.createElement('canvas'); logoC.width = 256; logoC.height = 96;
 const lg = logoC.getContext('2d');
 lg.fillStyle = '#1c4fa8'; lg.font = 'italic 700 56px Georgia, serif'; lg.textAlign = 'center';
@@ -224,16 +227,16 @@ const white = M(0xf4f4ee, { roughness: .55 });
 
 function silla() {
   const g = new THREE.Group();
-  B(.54, .06, .50, white, 0, .46, 0, g);                                      // asiento (46 cm del suelo)
-  B(.54, .44, .05, white, 0, .72, -.23, g).rotation.x = -.12;                 // respaldo (llega a ~94 cm)
+  B(.54, .06, .50, white, 0, .46, 0, g);                                      
+  B(.54, .44, .05, white, 0, .72, -.23, g).rotation.x = -.12;                 
   [-.26, .26].forEach(x => {
-    B(.05, .05, .42, white, x, .62, -.01, g);                                 // descansabrazos
-    B(.05, .18, .05, white, x, .54, .16, g);                                  // soporte frontal brazo
+    B(.05, .05, .42, white, x, .62, -.01, g);                                
+    B(.05, .18, .05, white, x, .54, .16, g);                                 
   });
   [[-.22, .20], [.22, .20], [-.22, -.20], [.22, -.20]].forEach(([x, z]) =>
-    B(.06, .46, .06, white, x, .23, z, g)                                     // patas
+    B(.06, .46, .06, white, x, .23, z, g)                                    
   );
-  for (let i = -2; i <= 2; i++) B(.035, .28, .015, M(0xdedcd2), i * .08, .70, -.20, g); // rejilla respaldo
+  for (let i = -2; i <= 2; i++) B(.035, .28, .015, M(0xdedcd2), i * .08, .70, -.20, g); 
 
   const lgMesh = new THREE.Mesh(
     new THREE.PlaneGeometry(.34, .12),
@@ -279,7 +282,7 @@ const pista = new THREE.Mesh(new THREE.CylinderGeometry(3.4, 3.4, .08, 64), [M(0
 pista.position.set(0, .04, 3.2);
 scene.add(pista);
 
-// Contenedor apoyado exactamente sobre la superficie de la pista (y = 0.08)
+// Contenedor apoyado exactamente sobre la superficie de la pista 
 const pistaGroup = new THREE.Group();
 pistaGroup.position.set(0, .08, 3.2);
 scene.add(pistaGroup);
@@ -378,7 +381,7 @@ function layout() {
 addEventListener('resize', layout);
 const offX = () => innerWidth > 760 ? .2 : 0;
 
-/* ============ Juego: baila con las flechas y la rata suelta datos de cumbia ============ */
+/* ============ Juego baila con las flechas y la rata suelta datos de cumbia ============ */
 const DATOS = [
   { t: 'La silla del baile', x: 'En los bailes sonideros la gente se sienta en sillas de plástico y se levanta en cuanto suena su cumbia. La calle se vuelve pista.' },
   { t: 'Saludos al micrófono', x: 'El sonidero manda saludos y dedicatorias por el micrófono: nombres de barrios, familias y amigos, a veces para quienes están lejos, hasta en Estados Unidos.' },
@@ -669,6 +672,16 @@ function frame() {
   ball.position.y = 5.6 + A.kick * .3;
   led.emissiveIntensity = .8 + 3 * A.bass + 2 * A.kick;
   decks.forEach((d, i) => d.rotation.y = t * (i ? 1.4 : -1.4));
+
+  // pantallitas de la consola
+  monM[0].color.setHSL((ph * .15 + A.mid * .5) % 1, 1, .22 + A.bass * .38);
+  monM[0].emissive.copy(monM[0].color);
+  monM[0].emissiveIntensity = .5 + A.bass * 1.6 + A.kick * 1.2;
+
+  monM[1].color.setHSL((.5 + ph * .2 + A.high * .8) % 1, 1, .22 + A.kick * .4);
+  monM[1].emissive.copy(monM[1].color);
+  monM[1].emissiveIntensity = .5 + A.mid * 1.6 + A.kick * 1.2;
+
   banner.children.forEach((m, i) => m.rotation.z = Math.sin(t * 2 + i) * (.15 + A.high * 1.2));
 
   crowd.forEach((c, i) => {
